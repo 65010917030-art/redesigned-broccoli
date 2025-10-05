@@ -1,0 +1,186 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 12
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -496,
+        -32
+      ],
+      "id": "d18f6ba0-2ede-4b7f-8b7a-929869dc2a6a",
+      "name": "Weekly Trigger",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "https://export.arxiv.org/api/query?search_query=all:AI+in+Healthcare&max_results=5&sortBy=submittedDate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "={{ $workflow }}",
+              "value": "={{ $workflow.active }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -288,
+        -32
+      ],
+      "id": "d5e32971-ac76-4d06-8803-46ff3d852bd2",
+      "name": "Fetch arXiv Papers",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -32
+      ],
+      "id": "710061c6-5754-42d5-b9ef-ba095452b43b",
+      "name": "XML",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-nano",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-NANO"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "สรุปบทความล่าสุด ArXiv"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        128,
+        -32
+      ],
+      "id": "7f04f9cd-75c6-4139-a886-3204e925d088",
+      "name": "Message a model",
+      "retryOnFail": true,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "VAh9XmVZhsbXxBbm",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "65010917030@msu.ac.th",
+        "subject": "Weekiy ArXiv Digest",
+        "message": "สรุปบทความล่าสุดจาก ArXiv ",
+        "options": {
+          "replyTo": "65010917030@msu.ac.th"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        -32
+      ],
+      "id": "0bf098c0-6974-469f-8758-437b7300c32f",
+      "name": "Send a message",
+      "webhookId": "1364628a-4675-4982-9fde-a5a495fa899b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "WbnZtqFBmmX7oxTb",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weekly Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch arXiv Papers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch arXiv Papers": {
+      "main": [
+        [
+          {
+            "node": "XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XML": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1b448382-ef03-4eb0-813b-df615df85518",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2aca9136b36089a99ba9f52928e530aa872c6452ea8c964627cac46adb552edf"
+  },
+  "id": "PP55iEjvwhw2kJPQ",
+  "tags": []
+}
